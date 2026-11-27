@@ -1,0 +1,10 @@
+# Database runtime — berisi data siswa, jangan masuk repo
+data/
+*.db
+*.db-wal
+*.db-shm
+
+# Berkas sistem
+.DS_Store
+node_modules/
+*.log

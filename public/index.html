@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Absensi Siswa · Pintar Vibe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800&family=Special+Elite&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<div class="paper-grain"></div>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <div class="brand">
+      <div class="seal">ABS</div>
+      <div class="brand-text">
+        <h1>ABSENSI SISWA</h1>
+        <p>Sistem Kehadiran · Pengenalan Wajah</p>
+      </div>
+    </div>
+    <div class="masthead-meta">
+      <div class="date-stamp" id="clockDate">—</div>
+      <div class="clock" id="clockTime">--:--:--</div>
+    </div>
+  </div>
+  <div class="rule-double"></div>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button class="tab is-active" data-view="live">
+    <span class="tab-num">I</span> Live Absen
+  </button>
+  <button class="tab" data-view="report">
+    <span class="tab-num">II</span> Laporan
+  </button>
+  <button class="tab" data-view="settings">
+    <span class="tab-num">III</span> Pengaturan
+  </button>
+</nav>
+
+<main>
+
+  <!-- ============ LIVE ABSEN ============ -->
+  <section class="view is-active" id="view-live">
+    <div class="layout-two">
+
+      <div class="card card-camera">
+        <div class="card-head">
+          <h2>Kamera Absensi</h2>
+          <span class="status-pill" id="camStatus">memuat model…</span>
+        </div>
+
+        <div class="stage" id="stage">
+          <video id="video" autoplay muted playsinline></video>
+          <canvas id="overlay"></canvas>
+          <div class="stage-placeholder" id="stagePlaceholder">
+            <div class="ph-icon">◉</div>
+            <p>Kamera belum aktif</p>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" id="btnStart">Nyalakan Kamera</button>
+          <button class="btn" id="btnStop" disabled>Matikan</button>
+          <button class="btn btn-ghost" id="btnMirror">Cermin: aktif</button>
+        </div>
+
+        <div class="flash-log" id="flashLog">
+          <div class="flash-empty">Menunggu wajah terdeteksi…</div>
+        </div>
+      </div>
+
+      <aside class="col-side">
+        <div class="card">
+          <div class="card-head"><h2>Ringkasan Hari Ini</h2></div>
+          <div class="stat-grid">
+            <div class="stat">
+              <div class="stat-num" id="statHadir">0</div>
+              <div class="stat-label">Hadir</div>
+            </div>
+            <div class="stat">
+              <div class="stat-num stat-warn" id="statTerlambat">0</div>
+              <div class="stat-label">Terlambat</div>
+            </div>
+            <div class="stat">
+              <div class="stat-num stat-muted" id="statBelum">0</div>
+              <div class="stat-label">Belum</div>
+            </div>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+            <div class="progress-note" id="progressNote">0 dari 0 siswa tercatat</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Absensi Terakhir</h2>
+            <button class="link-btn" id="btnRefreshLive">segarkan</button>
+          </div>
+          <ul class="att-list" id="attList">
+            <li class="att-empty">Belum ada absensi hari ini.</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ LAPORAN ============ -->
+  <section class="view" id="view-report">
+    <div class="card">
+      <div class="card-head">
+        <h2>Laporan Kehadiran</h2>
+        <button class="link-btn" id="btnExport">unduh CSV</button>
+      </div>
+      <div class="filter-row">
+        <label>Dari <input type="date" id="repFrom"></label>
+        <label>Sampai <input type="date" id="repTo"></label>
+        <button class="btn btn-primary btn-sm" id="btnApplyReport">Terapkan</button>
+      </div>
+
+      <div class="stat-grid stat-grid-4">
+        <div class="stat"><div class="stat-num" id="repHadir">0</div><div class="stat-label">Total Hadir</div></div>
+        <div class="stat"><div class="stat-num stat-warn" id="repTerlambat">0</div><div class="stat-label">Total Terlambat</div></div>
+        <div class="stat"><div class="stat-num" id="repTotal">0</div><div class="stat-label">Total Catatan</div></div>
+        <div class="stat"><div class="stat-num stat-muted" id="repSiswa">0</div><div class="stat-label">Siswa Terdaftar</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>Rekap Per Siswa</h2></div>
+      <div class="table-wrap">
+        <table class="ledger" id="tblPerStudent">
+          <thead>
+            <tr><th>NIS</th><th>Nama</th><th>Kelas</th><th class="num">Hadir</th><th class="num">Terlambat</th><th class="num">Total</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>Rekap Harian</h2></div>
+      <div class="table-wrap">
+        <table class="ledger" id="tblDaily">
+          <thead>
+            <tr><th>Tanggal</th><th class="num">Hadir</th><th class="num">Terlambat</th><th class="num">Total</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PENGATURAN ============ -->
+  <section class="view" id="view-settings">
+
+    <div class="card">
+      <div class="card-head"><h2>Pengaturan Umum</h2></div>
+      <form class="form-grid" id="formSettings">
+        <label>Nama Sekolah
+          <input type="text" name="school_name" id="setSchool">
+        </label>
+        <label>Batas Jam Terlambat
+          <input type="time" name="late_after" id="setLate">
+        </label>
+        <label>Ambang Kecocokan Wajah
+          <input type="range" name="threshold" id="setThreshold" min="0.30" max="0.70" step="0.01">
+          <span class="range-val" id="setThresholdVal">0.50</span>
+          <span class="hint">Semakin kecil = semakin ketat. 0,50 disarankan.</span>
+        </label>
+        <label class="check-line">
+          <input type="checkbox" id="setAutoMark"> Tandai otomatis saat wajah dikenali
+        </label>
+        <div class="btn-row">
+          <button type="submit" class="btn btn-primary">Simpan Pengaturan</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>Data Siswa</h2>
+        <button class="link-btn" id="btnOpenEnroll">+ daftarkan siswa</button>
+      </div>
+      <div class="table-wrap">
+        <table class="ledger" id="tblStudents">
+          <thead>
+            <tr><th>Foto</th><th>NIS</th><th>Nama</th><th>Kelas</th><th class="num">Absen</th><th></th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============ MODAL ENROLL ============ -->
+<div class="modal" id="modalEnroll" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-box">
+    <div class="card-head">
+      <h2>Daftarkan Wajah Siswa</h2>
+      <button class="close-btn" data-close>×</button>
+    </div>
+
+    <div class="enroll-grid">
+      <div>
+        <div class="stage stage-sm">
+          <video id="enrollVideo" autoplay muted playsinline></video>
+          <canvas id="enrollOverlay"></canvas>
+          <div class="stage-placeholder" id="enrollPlaceholder">
+            <div class="ph-icon">◉</div>
+            <p>Nyalakan kamera untuk mengambil wajah</p>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn" id="btnEnrollCam">Nyalakan Kamera</button>
+          <button class="btn btn-primary" id="btnCapture" disabled>Ambil Wajah</button>
+        </div>
+        <div class="capture-note" id="captureNote">Ambil 1 kali dengan wajah menghadap kamera.</div>
+      </div>
+
+      <form class="form-grid" id="formEnroll">
+        <label>NIS <input type="text" id="enNis" required placeholder="2024001"></label>
+        <label>Nama Lengkap <input type="text" id="enNama" required placeholder="Nama siswa"></label>
+        <label>Kelas <input type="text" id="enKelas" placeholder="7A"></label>
+        <div class="capture-preview" id="capturePreview">
+          <span>Belum ada wajah diambil</span>
+        </div>
+        <button type="submit" class="btn btn-primary" id="btnSaveStudent" disabled>Simpan Siswa</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="/face-api.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
